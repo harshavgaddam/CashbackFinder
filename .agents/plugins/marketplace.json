@@ -1,0 +1,20 @@
+{
+  "name": "cashback-community",
+  "interface": {
+    "displayName": "Cashback Community"
+  },
+  "plugins": [
+    {
+      "name": "cashback-card-finder",
+      "source": {
+        "source": "local",
+        "path": "./plugins/cashback-card-finder"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "NONE"
+      },
+      "category": "Shopping"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+# Local machine state, not part of the plugin
+.claude/settings.local.json
+
+# A user's saved wallet must never be committed
+.cashback-wallet.json

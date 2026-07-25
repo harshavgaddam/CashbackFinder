@@ -1,0 +1,17 @@
+{
+  "name": "cashback-card-finder",
+  "version": "2.0.0",
+  "description": "Works out which credit card in your wallet earns the most at a specific store, accounting for how the merchant actually codes, spending caps, activation, point values and fees. Covers the US, India and the UK.",
+  "author": {
+    "name": "Cashback Card Finder contributors"
+  },
+  "homepage": "https://github.com/harshavgaddam/CashbackFinder",
+  "license": "MIT",
+  "keywords": [
+    "cashback",
+    "credit-cards",
+    "rewards",
+    "shopping",
+    "merchant-category-code"
+  ]
+}

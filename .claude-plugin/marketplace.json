@@ -1,0 +1,19 @@
+{
+  "name": "cashback-community",
+  "owner": {
+    "name": "Cashback Card Finder contributors"
+  },
+  "metadata": {
+    "description": "Community plugins for getting more value out of the credit cards you already carry.",
+    "version": "2.0.0"
+  },
+  "plugins": [
+    {
+      "name": "cashback-card-finder",
+      "source": "./plugins/cashback-card-finder",
+      "description": "Ask which of your cards to use at Shell, Target, Walmart, Amazon, Swiggy or Tesco and get an answer that accounts for merchant coding, caps, activation and point values.",
+      "category": "shopping",
+      "keywords": ["cashback", "credit-cards", "rewards"]
+    }
+  ]
+}
