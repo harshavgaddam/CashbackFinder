@@ -1,12 +1,17 @@
 <div align="center">
 
-<img src="plugins/cashback-card-finder/assets/logo.png" width="96" alt="Cashback Card">
+<img src="plugins/cashback-card-finder/assets/logo.png" width="88" alt="Cashback Card">
 
 # Cashback Card
 
-**Available now in the ChatGPT plugin directory and for Claude Code.**
+**Which card should I use here?**
 
-*"I'm at Shell — which of my cards should I use?"*
+![version](https://img.shields.io/badge/version-2.0.1-10b981)
+![tests](https://img.shields.io/badge/tests-26%20passing-10b981)
+![deps](https://img.shields.io/badge/dependencies-none-10b981)
+![license](https://img.shields.io/badge/license-MIT-64748b)
+
+Live in the **ChatGPT plugin directory** · installable in **Claude Code**
 
 </div>
 
@@ -33,6 +38,13 @@ claude plugin install cashback-card-finder@cashback-community
 Then just ask — the skill triggers on its own when you name a store.
 
 Both hosts read the same `skills/` directory, so there is one implementation behind both.
+
+### What you get
+
+| Skill | What it does |
+| --- | --- |
+| **Find Best Cashback** | Names the winning card for a specific purchase, and says what would change the answer |
+| **Manage Wallet** | Remembers which cards you carry, so you stop re-typing them. Product names only — never card numbers |
 
 ## Try it
 
