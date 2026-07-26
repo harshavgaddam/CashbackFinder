@@ -1,55 +1,38 @@
+<div align="center">
+
+<img src="plugins/cashback-card-finder/assets/logo.png" width="96" alt="Cashback Card Finder">
+
 # Cashback Card Finder
 
-A plugin for **Claude** and **ChatGPT/Codex** that answers one question well:
+**Available now in the ChatGPT plugin directory and for Claude Code.**
 
-> *"I'm at Shell — which of my cards should I use?"*
+*"I'm at Shell — which of my cards should I use?"*
 
-You name a store. It works out which card in your wallet actually nets the most on that purchase.
+</div>
 
-## Why this is harder than it looks
-
-Almost every wrong answer to "which card here?" comes from the same handful of traps, and they are what this plugin is built around:
-
-| Trap | What goes wrong | How this handles it |
-| --- | --- | --- |
-| **Merchant coding** | Target sells groceries but codes as a *discount store*, so your 6% supermarket card pays 1% | A merchant table with per-channel categories, likely MCCs and a confidence level |
-| **Exclusions by name** | Amex excludes Walmart and Target from supermarket earning explicitly, not just by category | Rules carry `excludes` lists, and rejections are explained in the answer |
-| **Caps** | Your 5% is capped at $1,500 a quarter and you have used $1,200 | Spend, cash and points caps, with the purchase split across bonus and base rates |
-| **Activation** | Rotating 5% categories earn 1% unless you opted in | Rules marked `activation_required` are skipped, and it says why |
-| **Point values** | "4x points" is worth 4% or 1.2% depending entirely on redemption | Points are converted at a stated, conservative value, and the assumption is disclosed |
-| **Fees** | 2% cashback minus a 3% foreign transaction fee is a loss | FX fees and Indian fuel surcharges (with waiver caps) are netted off |
-| **Stale rates** | A rate from memory that changed six months ago | Every rate is dated; past 120 days the answer is downgraded and flagged |
-
-## What it does not do
-
-It does not have a live feed of card terms — nothing that runs inside a chat assistant does. What it has is a **dated snapshot** plus a hard rule that any rate deciding the recommendation must be verified against the issuer's own page, or labelled as unverified. That is the honest version of this product.
-
-It also never asks for a card number, and never signs in, activates an offer, or applies for anything on your behalf.
+You name a store. It works out which card in your wallet actually nets the most on that purchase — accounting for how the merchant really codes, caps you have partly used, categories you never activated, what your points are genuinely worth, and the fees that quietly cancel the reward.
 
 ## Install
 
-**Claude Code**
+### ChatGPT
+
+Open **Plugins** in the sidebar, search for **Cashback Card Finder**, and install it. Then mention it in any chat:
+
+> `@Cashback Card Finder` Which of my cards earns the most at Shell?
+
+### Claude Code
 
 ```bash
 claude plugin marketplace add harshavgaddam/CashbackFinder
 ```
+
 ```bash
 claude plugin install cashback-card-finder@cashback-community
 ```
 
-To develop against a local clone instead, skip installing and load from source:
+Then just ask — the skill triggers on its own when you name a store.
 
-```bash
-claude --plugin-dir /path/to/CashbackFinder/plugins/cashback-card-finder
-```
-
-Installing copies the plugin into a versioned cache, so edits to a local clone are not picked up until you bump `version` and reinstall. `--plugin-dir` reads the working tree directly.
-
-**ChatGPT / Codex**
-
-Add this repository as a marketplace in the Codex app, then install `cashback-card-finder`. The `.agents/plugins/marketplace.json` manifest is already in place.
-
-Both hosts read the same `plugins/cashback-card-finder/skills/` directory, so there is one implementation to maintain.
+Both hosts read the same `skills/` directory, so there is one implementation behind both.
 
 ## Try it
 
@@ -59,17 +42,56 @@ Both hosts read the same `plugins/cashback-card-finder/skills/` directory, so th
 - "Why didn't I get 6% at Walmart?"
 - "I have the Amex BCP, Freedom Flex and Double Cash — remember that."
 
-## Layout
+Covers the **US**, **India** and the **UK**.
+
+## Why this is harder than it looks
+
+Almost every wrong answer to "which card here?" comes from the same handful of traps. They are what this plugin is built around:
+
+| Trap | What goes wrong | How this handles it |
+| --- | --- | --- |
+| **Merchant coding** | Target sells groceries but codes as a *discount store*, so your 6% supermarket card pays 1% | A merchant table with per-channel categories, likely MCCs and a confidence level |
+| **Exclusions by name** | Amex excludes Walmart and Target from supermarket earning explicitly, not just by category | Rules carry `excludes` lists, and rejections are explained in the answer |
+| **Caps** | Your 6% is capped at $6,000 a year and you have used $5,800 | Spend, cash and points caps, with the purchase split across bonus and base rates |
+| **Activation** | Rotating 5% categories earn 1% unless you opted in | Rules marked `activation_required` are skipped, and it says why |
+| **Point values** | "4x points" is worth 4% or 1.2% depending entirely on redemption | Points convert at a stated, conservative value, and the assumption is disclosed |
+| **Slab rounding** | "5 points per ₹150" on ₹1,490 earns 45 points, not 49.67 | Indian slab earning is floored, because issuers floor it |
+| **Fees** | 2% cashback minus a 3% foreign transaction fee is a loss | FX fees and Indian fuel surcharges (with waiver caps) are netted off |
+| **Stale rates** | A rate remembered from six months ago that has since changed | Every rate is dated; past 120 days the answer is downgraded and flagged |
+
+### A worked example
+
+$500 of groceries at Kroger, on an Amex Blue Cash Preferred that has already used $5,800 of its $6,000 annual supermarket cap:
+
+```
+merchant  ->  grocery, MCC 5411
+rule      ->  6% U.S. supermarkets
+split     ->  $200 at 6%, $300 at the 1% base rate
+total     ->  $15.00  (effective 3.00%)
+```
+
+The intuitive answer is $30. The right answer is $15, and the effective rate is 3% — often low enough to change which card wins. That gap is why the arithmetic runs in code instead of being estimated.
+
+## What it will not do
+
+**It has no live feed of card terms** — nothing running inside a chat assistant does. What it has is a *dated snapshot* plus a hard rule: any rate that decides the recommendation gets verified against the issuer's own page, or gets labelled unverified. Stale data makes it hedge rather than bluff.
+
+**It never asks for a card number.** Product names only. It will not sign in, activate an offer, apply for a card, or touch your accounts.
+
+**It is not financial advice.** It compares published reward terms. It will decline to tell you whether to open a credit line or carry a balance.
+
+## Under the hood
 
 ```
 plugins/cashback-card-finder/
 ├── .claude-plugin/plugin.json      Claude manifest
-├── .codex-plugin/plugin.json       Codex manifest
+├── .codex-plugin/plugin.json       ChatGPT / Codex manifest
+├── assets/                         directory logo + composer icon
 └── skills/
     ├── find-best-cashback/
     │   ├── SKILL.md                the workflow the model follows
     │   ├── data/
-    │   │   ├── merchants.json      store → category, MCC, confidence, caveats
+    │   │   ├── merchants.json      41 stores → category, MCC, confidence, caveats
     │   │   ├── cards-us.json       18 US cards
     │   │   ├── cards-in.json       10 Indian cards
     │   │   └── cards-gb.json       6 UK cards
@@ -80,10 +102,10 @@ plugins/cashback-card-finder/
     │       ├── rank_cards.py       the ranking engine
     │       └── test_rank_cards.py  24 tests, no dependencies
     └── manage-wallet/
-        └── SKILL.md                remember which cards you carry
+        └── SKILL.md                remembers which cards you carry
 ```
 
-## The engine standalone
+The engine runs standalone:
 
 ```bash
 cd plugins/cashback-card-finder/skills/find-best-cashback/scripts
@@ -96,23 +118,21 @@ python rank_cards.py --list-cards IN
 python rank_cards.py --help          # full request JSON schema
 ```
 
-Pure standard library, Python 3.10+. No network, no dependencies, no account.
+Pure standard library, Python 3.10+. No network, no dependencies, no account, no telemetry.
 
 ## Contributing
 
-The valuable contributions are **merchant coding entries** and **card rules** — with a real `source` URL and an honest `as_of` date.
+The valuable contributions are **merchant coding entries** and **card rules** — each with a real `source` URL and an honest `as_of` date.
 
-Please do not "refresh" an `as_of` date without actually re-reading the issuer's page. A stale date makes the plugin cautious; a false one makes it confidently wrong.
+Please do not "refresh" an `as_of` date without actually re-reading the issuer's page. A stale date makes the plugin cautious. A false one makes it confidently wrong, which is the only failure mode that really matters here.
 
 ```bash
 python plugins/cashback-card-finder/skills/find-best-cashback/scripts/test_rank_cards.py
 ```
 
-The tests validate every data file's structure alongside the engine's arithmetic, so they will catch most mistakes in a new card entry.
+The tests validate every data file's structure alongside the engine's arithmetic, so they catch most mistakes in a new card entry before you open a PR.
 
-## Not financial advice
-
-This compares published reward terms. It is not investment or financial advice, and it will decline to tell you whether to open a credit line or carry a balance.
+See [`references/data-schema.md`](plugins/cashback-card-finder/skills/find-best-cashback/references/data-schema.md) for the catalog format.
 
 ## License
 
