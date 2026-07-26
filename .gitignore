@@ -6,3 +6,4 @@ __pycache__/
 
 # A user's saved wallet must never be committed
 .cashback-wallet.json
+dist/

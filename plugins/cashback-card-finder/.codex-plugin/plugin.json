@@ -3,8 +3,9 @@
   "version": "2.0.0",
   "description": "Find which credit card in your wallet earns the most at a specific store.",
   "author": {
-    "name": "Cashback Card Finder contributors"
+    "name": "Harsha Vardhan Gaddam"
   },
+  "homepage": "https://github.com/harshavgaddam/CashbackFinder",
   "license": "MIT",
   "keywords": ["cashback", "credit-cards", "shopping", "rewards", "merchant-category-code"],
   "skills": "./skills/",
@@ -12,14 +13,15 @@
     "displayName": "Cashback Card Finder",
     "shortDescription": "Which of my cards should I use here?",
     "longDescription": "Name a store and get the card in your wallet that nets the most on that purchase. Accounts for how the merchant actually codes (Target is a discount store, not a supermarket), spending caps you have partly used, categories you have not activated, what your points are really worth, and foreign transaction or fuel surcharge fees. Verifies rates against issuer terms rather than quoting them from memory. Covers the US, India and the UK.",
-    "developerName": "Cashback Card Finder contributors",
-    "category": "Shopping",
+    "developerName": "Harsha Vardhan Gaddam",
+    "category": "Finance",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/composer-icon.png",
     "capabilities": ["Web research", "Reward calculation", "Local wallet storage"],
     "defaultPrompt": [
       "Which of my cards earns the most at Shell?",
       "What card should I use at Target today?",
-      "Best card for a 2,000 rupee fill-up at Indian Oil?",
-      "Compare my cards for a $300 online purchase."
+      "Best card for a 2,000 rupee fill-up at Indian Oil?"
     ]
   }
 }
