@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="plugins/cashback-card-finder/assets/logo.png" width="96" alt="Cashback Card Finder">
+<img src="plugins/cashback-card-finder/assets/logo.png" width="96" alt="Cashback Card">
 
-# Cashback Card Finder
+# Cashback Card
 
 **Available now in the ChatGPT plugin directory and for Claude Code.**
 
@@ -16,9 +16,9 @@ You name a store. It works out which card in your wallet actually nets the most 
 
 ### ChatGPT
 
-Open **Plugins** in the sidebar, search for **Cashback Card Finder**, and install it. Then mention it in any chat:
+Open **Plugins** in the sidebar, search for **Cashback Card**, and install it. Then mention it in any chat:
 
-> `@Cashback Card Finder` Which of my cards earns the most at Shell?
+> `@Cashback Card` Which of my cards earns the most at Shell?
 
 ### Claude Code
 
@@ -100,7 +100,7 @@ plugins/cashback-card-finder/
     │   │   └── data-schema.md      catalog format, for contributors
     │   └── scripts/
     │       ├── rank_cards.py       the ranking engine
-    │       └── test_rank_cards.py  24 tests, no dependencies
+    │       └── test_rank_cards.py  26 tests, no dependencies
     └── manage-wallet/
         └── SKILL.md                remembers which cards you carry
 ```

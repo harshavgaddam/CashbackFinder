@@ -1,6 +1,6 @@
 {
   "name": "cashback-card-finder",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Find which credit card in your wallet earns the most at a specific store.",
   "author": {
     "name": "Harsha Vardhan Gaddam"
@@ -10,7 +10,7 @@
   "keywords": ["cashback", "credit-cards", "shopping", "rewards", "merchant-category-code"],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Cashback Card Finder",
+    "displayName": "Cashback Card",
     "shortDescription": "Which of my cards should I use here?",
     "longDescription": "Name a store and get the card in your wallet that nets the most on that purchase. Accounts for how the merchant actually codes (Target is a discount store, not a supermarket), spending caps you have partly used, categories you have not activated, what your points are really worth, and foreign transaction or fuel surcharge fees. Verifies rates against issuer terms rather than quoting them from memory. Covers the US, India and the UK.",
     "developerName": "Harsha Vardhan Gaddam",
