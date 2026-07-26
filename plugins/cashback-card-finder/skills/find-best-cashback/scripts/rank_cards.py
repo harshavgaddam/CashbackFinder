@@ -55,8 +55,7 @@ class InputError(ValueError):
     """Raised for anything wrong with caller-supplied JSON."""
 
 
-def num(value: Any, field: str, *, default: float | None = None,
-        allow_negative: bool = False) -> float:
+def num(value: Any, field: str, *, default: float | None = None) -> float:
     if value is None:
         if default is None:
             raise InputError(f"{field} is required")
@@ -69,7 +68,7 @@ def num(value: Any, field: str, *, default: float | None = None,
         raise InputError(f"{field} must be a number") from exc
     if not math.isfinite(result):
         raise InputError(f"{field} must be a finite number")
-    if result < 0 and not allow_negative:
+    if result < 0:
         raise InputError(f"{field} cannot be negative")
     return result
 
@@ -298,8 +297,8 @@ def earn_cash(rule: dict, spend: float, card: dict) -> tuple[float, float, str]:
     raise InputError(f"unknown rule unit {unit!r}")
 
 
-def cap_limited_spend(rule: dict, spend: float, used: float,
-                      card: dict) -> tuple[float, bool, str | None]:
+def cap_limited_spend(rule: dict, spend: float,
+                      used: float) -> tuple[float, bool, str | None]:
     """Apply a cap to the spend eligible for a bonus rule.
 
     Only spend-basis caps can be resolved here; reward-basis caps are applied
@@ -442,7 +441,7 @@ def evaluate_card(card: dict, state: dict, ctx: dict) -> dict:
                               "cap_used_points", default=0)
 
             bonus_spend, capped, cap_note = cap_limited_spend(
-                chosen, amount, used_spend, card
+                chosen, amount, used_spend
             )
             bonus_cash, bonus_points, rate_label = earn_cash(chosen, bonus_spend, card)
             bonus_cash, reward_capped, reward_note = apply_reward_cap(
@@ -552,6 +551,12 @@ def evaluate_card(card: dict, state: dict, ctx: dict) -> dict:
             f"Rewards are only redeemable in blocks of {minimum:g}; a single purchase "
             "may not be redeemable on its own."
         )
+
+    # Card-level context: how the rewards actually redeem, acceptance limits,
+    # what the headline multiplier hides. This is often the most decision-
+    # changing thing in the catalog, so it has to reach the user.
+    if card.get("notes"):
+        caveats.append(card["notes"])
 
     as_of = card.get("as_of")
     stale_days = None

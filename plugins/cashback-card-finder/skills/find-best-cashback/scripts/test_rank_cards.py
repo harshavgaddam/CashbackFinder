@@ -187,6 +187,40 @@ def test_points_are_converted_at_their_stated_value() -> None:
           any("Points valued at" in c for c in gold["caveats"]), True)
 
 
+def test_card_level_notes_reach_the_answer() -> None:
+    """Catalog `notes` carry redemption caveats that change the decision."""
+    out = engine.run({
+        "today": "2026-05-15",
+        "purchase": {"merchant": "McDonalds", "channel": "in_store", "amount": 50,
+                     "country": "US"},
+        "wallet": ["amex-gold", "costco-anywhere-visa"],
+    })
+    gold = result_for(out, "amex-gold")
+    check("Amex Gold discloses that 1.8c assumes airline transfers",
+          any("transferred to airline partners" in c for c in gold["caveats"]), True)
+    costco = result_for(out, "costco-anywhere-visa")
+    check("Costco discloses the annual certificate",
+          any("once a year as a certificate" in c for c in costco["caveats"]), True)
+
+
+def test_every_catalog_note_is_reachable() -> None:
+    """No card should carry a `notes` field the engine silently drops."""
+    for path in sorted(DATA_DIR.glob("cards-*.json")):
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        for card in catalog["cards"]:
+            if not card.get("notes"):
+                continue
+            out = engine.run({
+                "today": "2026-05-15",
+                "purchase": {"merchant": "Bob's Corner Shop", "amount": 25,
+                             "country": catalog["country"]},
+                "wallet": [{"card": card}],
+            })
+            row = out["results"][0]
+            check(f"{card['id']} surfaces its notes",
+                  card["notes"] in row["caveats"], True)
+
+
 def test_slab_earning_floors_the_points() -> None:
     out = engine.run({
         "today": "2026-05-15",
